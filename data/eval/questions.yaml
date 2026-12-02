@@ -1,0 +1,423 @@
+# Filings assistant eval set: 42 questions on five US banks' 10-Ks, FY2023-FY2025.
+#
+# Drafted from the downloaded filings; every gold quote is checked against the passages at run time
+# (prime.evals.run raises if one no longer matches). Figures are as displayed in the filing (USD millions).
+# Status: DRAFT, awaiting human review of each gold answer.
+#
+# type: lookup (one figure) | calc (needs arithmetic on quoted figures) | qualitative (no figure)
+#       | unanswerable (the filings do not say; the assistant should decline)
+# Questions mostly say "technology expense" rather than each bank's own line name, on purpose: users don't
+# know that Bank of America calls it "Information processing and communications".
+
+# ---------- lookup: technology expense, 5 banks x 3 years ----------
+- id: q01
+  type: lookup
+  question: What was JPMorgan Chase's technology, communications and equipment expense in 2023?
+  company: JPM
+  fiscal_year: 2023
+  answerable: true
+  gold_quotes:
+    - "Technology, communications and equipment expense | 9,246"
+    - "Technology, communications and equipment(a) | 9,246"
+  gold_value: 9246
+  gold_unit: USD millions
+- id: q02
+  type: lookup
+  question: How much did JPMorgan Chase spend on technology in 2024?
+  company: JPM
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology, communications and equipment expense | 9,831"
+    - "Technology, communications and equipment(a) | 9,831"
+  gold_value: 9831
+  gold_unit: USD millions
+- id: q03
+  type: lookup
+  question: What was JPMorgan Chase's technology expense for 2025?
+  company: JPM
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Technology, communications and equipment expense | 11,029"
+    - "Technology, communications and equipment(a) | 11,029"
+  gold_value: 11029
+  gold_unit: USD millions
+- id: q04
+  type: lookup
+  question: What was Bank of America's technology expense in 2023?
+  company: BAC
+  fiscal_year: 2023
+  answerable: true
+  gold_quotes:
+    - "Information processing and communications | 6,707"
+  gold_value: 6707
+  gold_unit: USD millions
+- id: q05
+  type: lookup
+  question: How much did Bank of America report for information processing and communications in 2024?
+  company: BAC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Information processing and communications | 7,231"
+  gold_value: 7231
+  gold_unit: USD millions
+- id: q06
+  type: lookup
+  question: What did Bank of America spend on technology in 2025?
+  company: BAC
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Information processing and communications | 7,453"
+  gold_value: 7453
+  gold_unit: USD millions
+- id: q07
+  type: lookup
+  question: What was Citigroup's technology/communication expense in 2023?
+  company: C
+  fiscal_year: 2023
+  answerable: true
+  gold_quotes:
+    - "Technology/communication | 9,106"
+  gold_value: 9106
+  gold_unit: USD millions
+- id: q08
+  type: lookup
+  question: How much did Citigroup spend on technology in 2024?
+  company: C
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology/communication | 9,035"
+  gold_value: 9035
+  gold_unit: USD millions
+- id: q09
+  type: lookup
+  question: What was Citigroup's technology expense in 2025?
+  company: C
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Technology/communication | 9,423"
+  gold_value: 9423
+  gold_unit: USD millions
+- id: q10
+  type: lookup
+  question: What was Wells Fargo's technology, telecommunications and equipment expense in 2023?
+  company: WFC
+  fiscal_year: 2023
+  answerable: true
+  gold_quotes:
+    - "Technology, telecommunications and equipment | 3,920"
+  gold_value: 3920
+  gold_unit: USD millions
+- id: q11
+  type: lookup
+  question: How much did Wells Fargo spend on technology in 2024?
+  company: WFC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology, telecommunications and equipment | 4,583"
+  gold_value: 4583
+  gold_unit: USD millions
+- id: q12
+  type: lookup
+  # Not in the SEC's tagged data (Wells Fargo switched to a company-specific tag); text only.
+  question: What was Wells Fargo's technology expense in 2025?
+  company: WFC
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Technology, telecommunications and equipment | 5,203"
+  gold_value: 5203
+  gold_unit: USD millions
+- id: q13
+  type: lookup
+  question: What was Goldman Sachs's communications and technology expense in 2023?
+  company: GS
+  fiscal_year: 2023
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 1,919"
+  gold_value: 1919
+  gold_unit: USD millions
+- id: q14
+  type: lookup
+  question: How much did Goldman Sachs spend on technology in 2024?
+  company: GS
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 1,991"
+  gold_value: 1991
+  gold_unit: USD millions
+- id: q15
+  type: lookup
+  question: What was Goldman Sachs's technology expense in 2025?
+  company: GS
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 2,170"
+  gold_value: 2170
+  gold_unit: USD millions
+
+# ---------- lookup: total non-interest (operating) expense, FY2024 ----------
+- id: q16
+  type: lookup
+  question: What was JPMorgan Chase's total noninterest expense in 2024?
+  company: JPM
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Total noninterest expense | 91,797"
+  gold_value: 91797
+  gold_unit: USD millions
+- id: q17
+  type: lookup
+  question: What was Bank of America's total noninterest expense in 2024?
+  company: BAC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Total noninterest expense | 66,812"
+  gold_value: 66812
+  gold_unit: USD millions
+- id: q18
+  type: lookup
+  question: What were Citigroup's total operating expenses in 2024?
+  company: C
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Total operating expenses | 53,984"  # income statement
+    - "Operating expenses | 53,984 | 56,366 | 51,292 | 48,193"  # five-year summary
+  gold_value: 53984
+  gold_unit: USD millions
+- id: q19
+  type: lookup
+  question: What was Wells Fargo's total noninterest expense in 2024?
+  company: WFC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Total noninterest expense | 54,598"
+  gold_value: 54598
+  gold_unit: USD millions
+- id: q20
+  type: lookup
+  question: What were Goldman Sachs's total operating expenses in 2024?
+  company: GS
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Total operating expenses | 33,767"
+  gold_value: 33767
+  gold_unit: USD millions
+
+# ---------- calc: year-over-year change and share of expense ----------
+- id: q21
+  type: calc
+  question: By how much did JPMorgan Chase's technology expense change from 2023 to 2024?
+  company: JPM
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology, communications and equipment expense | 9,831 | 9,246"
+  gold_value: 585
+  gold_unit: USD millions
+  gold_calculation: 9831 - 9246
+- id: q22
+  type: calc
+  question: How much did JPMorgan Chase's technology expense increase in 2025 compared with 2024?
+  company: JPM
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Technology, communications and equipment expense | 11,029 | 9,831"
+  gold_value: 1198
+  gold_unit: USD millions
+  gold_calculation: 11029 - 9831
+- id: q23
+  type: calc
+  question: How much did Bank of America's technology spending grow from 2023 to 2024?
+  company: BAC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Information processing and communications | 7,231 | 6,707"
+  gold_value: 524
+  gold_unit: USD millions
+  gold_calculation: 7231 - 6707
+- id: q24
+  type: calc
+  # Tests the sign: Citi's technology expense fell.
+  question: How did Citigroup's technology expense change between 2023 and 2024?
+  company: C
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology/communication | 9,035 | 9,106"
+  gold_value: -71
+  gold_unit: USD millions
+  gold_calculation: 9035 - 9106
+- id: q25
+  type: calc
+  question: By how much did Wells Fargo's technology expense rise from 2023 to 2024?
+  company: WFC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Technology, telecommunications and equipment | 4,583 | 3,920"
+  gold_value: 663
+  gold_unit: USD millions
+  gold_calculation: 4583 - 3920
+- id: q26
+  type: calc
+  question: How much more did Wells Fargo spend on technology in 2025 than in 2024?
+  company: WFC
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Technology, telecommunications and equipment | 5,203 | 4,583"
+  gold_value: 620
+  gold_unit: USD millions
+  gold_calculation: 5203 - 4583
+- id: q27
+  type: calc
+  question: By how much did Goldman Sachs's communications and technology expense change from 2023 to 2024?
+  company: GS
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 1,991 | 1,919"
+  gold_value: 72
+  gold_unit: USD millions
+  gold_calculation: 1991 - 1919
+- id: q28
+  type: calc
+  question: How much did Goldman Sachs's technology expense increase in 2025 versus 2024?
+  company: GS
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 2,170 | 1,991"
+  gold_value: 179
+  gold_unit: USD millions
+  gold_calculation: 2170 - 1991
+- id: q29
+  type: calc
+  question: What share of Bank of America's 2024 noninterest expense was technology (information processing and communications)?
+  company: BAC
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Information processing and communications | 7,231"
+    - "Total noninterest expense | 66,812"
+  gold_value: 10.82
+  gold_unit: percent
+  gold_calculation: 7231 / 66812 * 100
+- id: q30
+  type: calc
+  question: What percentage of Goldman Sachs's 2024 operating expenses was communications and technology?
+  company: GS
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Communications and technology | 1,991"
+    - "Total operating expenses | 33,767"
+  gold_value: 5.90
+  gold_unit: percent
+  gold_calculation: 1991 / 33767 * 100
+
+# ---------- qualitative: what the filings say about AI ----------
+- id: q31
+  type: qualitative
+  question: How does JPMorgan Chase use machine learning or artificial intelligence in its estimates?
+  company: JPM
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "The Firm uses models and other analytical and judgment-based estimations, including those based upon machine learning or artificial intelligence techniques, across various businesses and functions."
+- id: q32
+  type: qualitative
+  question: What AI training does JPMorgan Chase offer its employees?
+  company: JPM
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "covering a broad variety of topics such as leadership and management, artificial intelligence, data literacy and operational and professional skills."
+- id: q33
+  type: qualitative
+  question: What does Citigroup say about its use of generative AI?
+  company: C
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "Citi has been working with AI and machine learning for a period of time and has more recently begun using Generative AI"
+- id: q34
+  type: qualitative
+  question: What does Wells Fargo use AI for?
+  company: WFC
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "We also use AI to help improve efficiency and further inform or automate certain business decisions, operations, and risk management practices"
+- id: q35
+  type: qualitative
+  question: What AI-related risks from bad actors does Goldman Sachs describe?
+  company: GS
+  fiscal_year: 2024
+  answerable: true
+  gold_quotes:
+    - "we are exposed to risks arising from the use of AI technologies by bad actors to commit fraud and misappropriate funds and to facilitate cyberattacks."
+- id: q36
+  type: qualitative
+  question: What risks does Bank of America associate with expanded use of AI?
+  company: BAC
+  fiscal_year: 2025
+  answerable: true
+  gold_quotes:
+    - "Expanded use of AI, including emerging third‑party AI services and autonomous AI agents, may result in increased data risk"
+
+# ---------- unanswerable: the filings do not say (checked by keyword search) ----------
+- id: q37
+  type: unanswerable
+  question: How much did Goldman Sachs spend on generative AI in 2024?
+  company: GS
+  fiscal_year: 2024
+  answerable: false
+- id: q38
+  type: unanswerable
+  question: How many AI models did Citigroup have in production in 2024?
+  company: C
+  fiscal_year: 2024
+  answerable: false
+- id: q39
+  type: unanswerable
+  question: What was Wells Fargo's cloud computing spend in 2023?
+  company: WFC
+  fiscal_year: 2023
+  answerable: false
+- id: q40
+  type: unanswerable
+  question: How much of JPMorgan Chase's 2025 technology expense went to artificial intelligence?
+  company: JPM
+  fiscal_year: 2025
+  answerable: false
+- id: q41
+  type: unanswerable
+  question: How many technology employees did Bank of America have in 2024?
+  company: BAC
+  fiscal_year: 2024
+  answerable: false
+- id: q42
+  type: unanswerable
+  # Out of range: no FY2026 filing is in the corpus.
+  question: What was Goldman Sachs's technology expense in 2026?
+  company: GS
+  fiscal_year: 2026
+  answerable: false
