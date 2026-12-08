@@ -1,10 +1,10 @@
 .PHONY: check test lint types app
 check: lint types test
 test:
-	uv run pytest -q
+	uv run python -m pytest -q
 lint:
-	uv run ruff check . && uv run ruff format --check .
+	uv run python -m ruff check . && uv run python -m ruff format --check .
 types:
-	uv run mypy
+	uv run python -m mypy
 app:
-	uv run streamlit run app.py
+	uv run python -m streamlit run app.py

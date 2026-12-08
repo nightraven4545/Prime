@@ -8,3 +8,5 @@ __pycache__/
 data/raw/
 data/index/
 traces/
+.vercel
+.env*

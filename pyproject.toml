@@ -8,19 +8,22 @@ version = "0.2.0"
 description = "AI value diagnostic for banks: maturity assessment, use-case prioritisation, business case and roadmap, with tested checks for trustworthy AI answers"
 requires-python = ">=3.12"
 keywords = ["ai strategy", "ai maturity assessment", "business case", "llm evaluation", "banking", "streamlit"]
-dependencies = [
-  "pydantic>=2.7", "numpy>=1.26", "sqlglot>=25",
-  "pandas>=2.2", "pyyaml>=6", "plotly>=5.20", "streamlit>=1.40",
-]
+# Core: the filings search, checks and the search API, which is all the Vercel function installs.
+dependencies = ["pydantic>=2.7", "numpy>=1.26", "sqlglot>=25", "pyyaml>=6", "fastapi>=0.115"]
+
+[project.optional-dependencies]
+# The diagnostic model and the Streamlit app: `uv sync --extra app`.
+app = ["pandas>=2.2", "plotly>=5.20", "streamlit>=1.40"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "pandas-stubs", "types-PyYAML"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "pandas-stubs", "types-PyYAML", "httpx2", "uvicorn>=0.30"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import the api/ service
 
 [tool.ruff]
 line-length = 110

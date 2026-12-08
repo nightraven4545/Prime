@@ -1,0 +1,14 @@
+# Local-only files: never uploaded. The filings database reaches the API from Vercel Blob instead.
+.env
+.env.local
+.venv
+data/raw
+data/index
+traces
+docs/img
+web/node_modules
+web/.next
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache

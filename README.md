@@ -62,11 +62,11 @@ When an AI system answers a question from a financial report, it should show its
 With [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv sync
+uv sync --extra app
 uv run streamlit run app.py
 ```
 
-Or with pip: `pip install -e .` then `streamlit run app.py`. No API key or internet access is needed.
+Or with pip: `pip install -e ".[app]"` then `streamlit run app.py`. No API key or internet access is needed.
 
 To run the tests, linting and type checks: `make check`.
 

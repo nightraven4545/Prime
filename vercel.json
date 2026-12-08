@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": { "root": "web" },
+    "api": {
+      "root": ".",
+      "entrypoint": "api.main:app",
+      "functions": {
+        "api/main.py": {
+          "excludeFiles": "{web/**,tests/**,docs/**,data/**,views/**,app.py,.github/**}"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

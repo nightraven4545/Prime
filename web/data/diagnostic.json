@@ -1,0 +1,428 @@
+{
+  "bank": {
+    "name": "Sample Bank",
+    "description": "Fictional mid-sized Indian private-sector bank",
+    "currency": "INR crore"
+  },
+  "assumptions": {
+    "rate": 0.12,
+    "horizon": 5,
+    "adoption": 0.8,
+    "scenario": "base"
+  },
+  "gate": 2.0,
+  "target": 4.0,
+  "headline": {
+    "maturity": 2.292,
+    "maturity_level": "Emerging",
+    "ready_now": 4,
+    "use_cases": 18,
+    "hold": 3,
+    "npv_cr": 626.242,
+    "payback_years": 2.054,
+    "peak_funding_cr": 183.36,
+    "recommendation": "Sample Bank should fund 4 technology-led AI use cases now, spend the first year on 2 foundations (data; adoption and scaling), and hold 3 use cases that do not pay back. Even with those included, the programme has a net present value of ₹626 crore over 5 years at a 12% discount rate, pays back in 2.1 years, and needs ₹183 crore of funding before it turns cash-positive."
+  },
+  "dimensions": [
+    {
+      "id": "strategy",
+      "name": "Strategy and value",
+      "score": 2.5,
+      "gated": false
+    },
+    {
+      "id": "talent",
+      "name": "Talent",
+      "score": 2.25,
+      "gated": false
+    },
+    {
+      "id": "operating_model",
+      "name": "Operating model",
+      "score": 2.25,
+      "gated": false
+    },
+    {
+      "id": "technology",
+      "name": "Technology",
+      "score": 3.25,
+      "gated": false
+    },
+    {
+      "id": "data",
+      "name": "Data",
+      "score": 1.75,
+      "gated": true
+    },
+    {
+      "id": "adoption",
+      "name": "Adoption and scaling",
+      "score": 1.75,
+      "gated": true
+    }
+  ],
+  "use_cases": [
+    {
+      "id": "UC03",
+      "name": "Document extraction for account opening and KYC",
+      "domain": "Operations",
+      "wave": 1,
+      "feasibility": 2.75,
+      "npv_cr": 119.527,
+      "payback_years": 1.057,
+      "blockers": null
+    },
+    {
+      "id": "UC05",
+      "name": "Coding assistant for software engineers",
+      "domain": "Technology",
+      "wave": 1,
+      "feasibility": 3.25,
+      "npv_cr": 117.283,
+      "payback_years": 0.175,
+      "blockers": null
+    },
+    {
+      "id": "UC06",
+      "name": "Automated testing and legacy code migration",
+      "domain": "Technology",
+      "wave": 1,
+      "feasibility": 2.75,
+      "npv_cr": 57.332,
+      "payback_years": 1.158,
+      "blockers": null
+    },
+    {
+      "id": "UC08",
+      "name": "Cloud spend optimisation",
+      "domain": "Technology",
+      "wave": 1,
+      "feasibility": 3.125,
+      "npv_cr": 48.774,
+      "payback_years": 0.273,
+      "blockers": null
+    },
+    {
+      "id": "UC01",
+      "name": "Service assistant for contact-centre agents",
+      "domain": "Customer service",
+      "wave": 2,
+      "feasibility": 2.75,
+      "npv_cr": 62.772,
+      "payback_years": 1.986,
+      "blockers": "adoption"
+    },
+    {
+      "id": "UC07",
+      "name": "Contract and licence analytics for tech sourcing",
+      "domain": "Technology",
+      "wave": 2,
+      "feasibility": 2.375,
+      "npv_cr": 57.801,
+      "payback_years": 1.218,
+      "blockers": "data"
+    },
+    {
+      "id": "UC04",
+      "name": "Automated reconciliation and exception handling",
+      "domain": "Operations",
+      "wave": 2,
+      "feasibility": 2.5,
+      "npv_cr": 53.584,
+      "payback_years": 2.113,
+      "blockers": "data"
+    },
+    {
+      "id": "UC16",
+      "name": "Marketing content and campaign generation",
+      "domain": "Sales and marketing",
+      "wave": 2,
+      "feasibility": 3.0,
+      "npv_cr": 53.354,
+      "payback_years": 1.235,
+      "blockers": "adoption"
+    },
+    {
+      "id": "UC02",
+      "name": "Self-service chatbot for routine queries",
+      "domain": "Customer service",
+      "wave": 2,
+      "feasibility": 2.5,
+      "npv_cr": 38.722,
+      "payback_years": 2.35,
+      "blockers": "data"
+    },
+    {
+      "id": "UC11",
+      "name": "Early-warning model for retail and SME credit",
+      "domain": "Risk and compliance",
+      "wave": 2,
+      "feasibility": 1.75,
+      "npv_cr": 35.862,
+      "payback_years": 3.089,
+      "blockers": "data"
+    },
+    {
+      "id": "UC09",
+      "name": "Transaction monitoring alert triage",
+      "domain": "Risk and compliance",
+      "wave": 2,
+      "feasibility": 1.75,
+      "npv_cr": 35.335,
+      "payback_years": 2.471,
+      "blockers": "data"
+    },
+    {
+      "id": "UC18",
+      "name": "Knowledge search across policies and procedures",
+      "domain": "Operations",
+      "wave": 2,
+      "feasibility": 2.75,
+      "npv_cr": 31.558,
+      "payback_years": 1.616,
+      "blockers": "data"
+    },
+    {
+      "id": "UC10",
+      "name": "Drafting of regulatory and credit memos",
+      "domain": "Risk and compliance",
+      "wave": 2,
+      "feasibility": 2.75,
+      "npv_cr": 29.848,
+      "payback_years": 1.587,
+      "blockers": "adoption"
+    },
+    {
+      "id": "UC17",
+      "name": "Churn prediction and retention offers",
+      "domain": "Sales and marketing",
+      "wave": 2,
+      "feasibility": 2.0,
+      "npv_cr": 0.252,
+      "payback_years": 4.089,
+      "blockers": "data"
+    },
+    {
+      "id": "UC12",
+      "name": "Real-time fraud scoring",
+      "domain": "Risk and compliance",
+      "wave": 2,
+      "feasibility": 2.25,
+      "npv_cr": -6.434,
+      "payback_years": null,
+      "blockers": "data"
+    },
+    {
+      "id": "UC13",
+      "name": "Collections prioritisation and contact strategy",
+      "domain": "Collections",
+      "wave": 3,
+      "feasibility": 1.75,
+      "npv_cr": 20.285,
+      "payback_years": 3.13,
+      "blockers": "data;adoption"
+    },
+    {
+      "id": "UC15",
+      "name": "Relationship-manager copilot for SME banking",
+      "domain": "Sales and marketing",
+      "wave": 3,
+      "feasibility": 1.5,
+      "npv_cr": -12.543,
+      "payback_years": null,
+      "blockers": "data;adoption"
+    },
+    {
+      "id": "UC14",
+      "name": "Next-best-offer for retail customers",
+      "domain": "Sales and marketing",
+      "wave": 3,
+      "feasibility": 1.5,
+      "npv_cr": -14.79,
+      "payback_years": null,
+      "blockers": "data;adoption"
+    }
+  ],
+  "cash_flows_cr": [
+    -85.0,
+    -98.36,
+    166.133,
+    321.107,
+    358.84,
+    370.12
+  ],
+  "sensitivity": [
+    {
+      "driver": "Impact per use case (low / high case)",
+      "downside_cr": 11.126,
+      "upside_cr": 1331.239
+    },
+    {
+      "driver": "Adoption (60% / 100%)",
+      "downside_cr": 318.471,
+      "upside_cr": 934.013
+    },
+    {
+      "driver": "Schedule (1-year slip / on time)",
+      "downside_cr": 352.059,
+      "upside_cr": 626.242
+    },
+    {
+      "driver": "Cost (+30% / -10%)",
+      "downside_cr": 444.789,
+      "upside_cr": 686.726
+    },
+    {
+      "driver": "Discount rate (14% / 10%)",
+      "downside_cr": 577.982,
+      "upside_cr": 679.042
+    },
+    {
+      "driver": "Margin on new revenue (40% / 60%)",
+      "downside_cr": 612.487,
+      "upside_cr": 639.996
+    }
+  ],
+  "roadmap": [
+    {
+      "wave": 0,
+      "item": "Customer and credit data products with named owners and quality checks",
+      "type": "Enabler",
+      "milestone": "Funded and staffed in quarter 1; first release by month 9",
+      "measure": "Data score reaches 3 or higher"
+    },
+    {
+      "wave": 0,
+      "item": "Change-management playbook with adoption targets in line managers' scorecards",
+      "type": "Enabler",
+      "milestone": "Funded and staffed in quarter 1; first release by month 9",
+      "measure": "Adoption and scaling score reaches 3 or higher"
+    },
+    {
+      "wave": 1,
+      "item": "Document extraction for account opening and KYC",
+      "type": "Use case",
+      "milestone": "Live with the first team by month 6; full rollout by month 12",
+      "measure": "Operations cost 6.0% lower at full ramp"
+    },
+    {
+      "wave": 1,
+      "item": "Coding assistant for software engineers",
+      "type": "Use case",
+      "milestone": "Live with the first team by month 6; full rollout by month 12",
+      "measure": "Tech dev cost 12.0% lower at full ramp"
+    },
+    {
+      "wave": 1,
+      "item": "Automated testing and legacy code migration",
+      "type": "Use case",
+      "milestone": "Live with the first team by month 6; full rollout by month 12",
+      "measure": "Tech dev cost 8.0% lower at full ramp"
+    },
+    {
+      "wave": 1,
+      "item": "Cloud spend optimisation",
+      "type": "Use case",
+      "milestone": "Live with the first team by month 6; full rollout by month 12",
+      "measure": "Third party tech spend 4.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Service assistant for contact-centre agents",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Contact centre cost 15.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Contract and licence analytics for tech sourcing",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Third party tech spend 6.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Automated reconciliation and exception handling",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Operations cost 4.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Marketing content and campaign generation",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Marketing spend 8.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Self-service chatbot for routine queries",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Contact centre cost 12.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Early-warning model for retail and SME credit",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Credit cost 4.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Transaction monitoring alert triage",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Compliance cost 15.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Knowledge search across policies and procedures",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Operations cost 2.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Drafting of regulatory and credit memos",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Compliance cost 8.0% lower at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Churn prediction and retention offers",
+      "type": "Use case",
+      "milestone": "Build starts once the blocking enabler is in place; live by month 24",
+      "measure": "Retail income 0.7% higher at full ramp"
+    },
+    {
+      "wave": 2,
+      "item": "Real-time fraud scoring",
+      "type": "Use case",
+      "milestone": "Hold: negative NPV in this horizon; re-run the case once the foundations are live",
+      "measure": "Fraud loss 20.0% lower at full ramp"
+    },
+    {
+      "wave": 3,
+      "item": "Collections prioritisation and contact strategy",
+      "type": "Use case",
+      "milestone": "Design in year 2; live in year 3",
+      "measure": "Collections cost 12.0% lower at full ramp"
+    },
+    {
+      "wave": 3,
+      "item": "Relationship-manager copilot for SME banking",
+      "type": "Use case",
+      "milestone": "Hold: negative NPV in this horizon; re-run the case once the foundations are live",
+      "measure": "SME income 1.8% higher at full ramp"
+    },
+    {
+      "wave": 3,
+      "item": "Next-best-offer for retail customers",
+      "type": "Use case",
+      "milestone": "Hold: negative NPV in this horizon; re-run the case once the foundations are live",
+      "measure": "Retail income 1.2% higher at full ramp"
+    }
+  ]
+}
