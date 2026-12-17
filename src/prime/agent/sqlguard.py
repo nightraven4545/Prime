@@ -1,18 +1,27 @@
 """Gate for the agent's `query_facts` tool: one read-only SELECT over whitelisted tables, row-limited."""
 
+import re
+
 import sqlglot
 from sqlglot import exp
 
 ALLOWED_TABLES = frozenset({"facts", "companies", "filings"})
 MAX_ROWS = 200
+_ANSI = re.compile(r"\x1b\[\d+m")  # sqlglot underlines the error for terminals
 
 
 def guard(sql: str, allowed: frozenset[str] = ALLOWED_TABLES, max_rows: int = MAX_ROWS) -> str:
     """Return the query with a LIMIT enforced, or raise ValueError saying why it was refused."""
     try:
-        statements = sqlglot.parse(sql, read="duckdb")
-    except sqlglot.errors.ParseError as e:
-        raise ValueError(f"could not parse SQL: {e}") from e
+        return _check(sql, allowed, max_rows)
+    except sqlglot.errors.SqlglotError as e:  # bad tokens (an unclosed quote) as well as bad grammar
+        raise ValueError(f"could not parse SQL: {_ANSI.sub('', str(e))}") from e
+    except RecursionError as e:
+        raise ValueError("the query is nested too deeply") from e
+
+
+def _check(sql: str, allowed: frozenset[str], max_rows: int) -> str:
+    statements = sqlglot.parse(sql, read="duckdb")
     if len(statements) != 1 or statements[0] is None:
         raise ValueError("exactly one statement is allowed")
     tree = statements[0]

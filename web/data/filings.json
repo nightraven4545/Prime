@@ -1,0 +1,139 @@
+{
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
+  "banks": [
+    {
+      "ticker": "JPM",
+      "tech_usd_m": [
+        9246,
+        9831,
+        11029
+      ],
+      "expense_usd_m": [
+        87172,
+        91797,
+        95640
+      ],
+      "ai_passages": [
+        2,
+        10,
+        12
+      ]
+    },
+    {
+      "ticker": "BAC",
+      "tech_usd_m": [
+        6707,
+        7231,
+        7453
+      ],
+      "expense_usd_m": [
+        65845,
+        66812,
+        69727
+      ],
+      "ai_passages": [
+        9,
+        18,
+        20
+      ]
+    },
+    {
+      "ticker": "C",
+      "tech_usd_m": [
+        9106,
+        9035,
+        9423
+      ],
+      "expense_usd_m": [
+        55970,
+        53567,
+        55132
+      ],
+      "ai_passages": [
+        3,
+        8,
+        15
+      ]
+    },
+    {
+      "ticker": "WFC",
+      "tech_usd_m": [
+        3920,
+        4583,
+        5203
+      ],
+      "expense_usd_m": [
+        55562,
+        54598,
+        54842
+      ],
+      "ai_passages": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "ticker": "GS",
+      "tech_usd_m": [
+        1919,
+        1991,
+        2170
+      ],
+      "expense_usd_m": [
+        34487,
+        33767,
+        37544
+      ],
+      "ai_passages": [
+        7,
+        14,
+        16
+      ]
+    }
+  ],
+  "read_from_text": {
+    "ticker": "WFC",
+    "year": 2025,
+    "quote": "Technology, telecommunications and equipment | 5,203"
+  },
+  "passages": 20026,
+  "eval": {
+    "questions": 42,
+    "k": 8,
+    "all": {
+      "hits": 35,
+      "n": 36,
+      "low": 0.858,
+      "high": 0.995,
+      "mrr": 0.686
+    },
+    "by_type": {
+      "lookup": {
+        "hits": 19,
+        "n": 20,
+        "low": 0.764,
+        "high": 0.991,
+        "mrr": 0.665
+      },
+      "calc": {
+        "hits": 10,
+        "n": 10,
+        "low": 0.722,
+        "high": 1.0,
+        "mrr": 0.608
+      },
+      "qualitative": {
+        "hits": 6,
+        "n": 6,
+        "low": 0.61,
+        "high": 1.0,
+        "mrr": 0.889
+      }
+    }
+  }
+}

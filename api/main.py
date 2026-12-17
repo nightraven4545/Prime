@@ -1,8 +1,10 @@
-"""Search API for the deployed site: GET /api/search over the filings passages index.
+"""API for the deployed site: GET /api/search over the filings passages index, and POST /api/checks/*.
 
 Runs as the Python service behind /api on Vercel. Locally it reads data/index/filings.db; on Vercel that
 file is not deployed, so the first request downloads it from FILINGS_DB_URL (a Vercel Blob URL) into the
 temp directory, where it stays while the instance is warm.
+
+The checks only compute on the text they are sent: no query is run and the database is never opened.
 """
 
 import os
@@ -14,10 +16,14 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Response
+from pydantic import BaseModel, Field
 
+from prime.agent.sqlguard import guard
+from prime.agent.verify import number_check, quote_check
 from prime.ingest.edgar import FISCAL_YEARS
+from prime.ingest.normalize import caption_scale, parse_number
 from prime.retrieval.search import search
-from prime.schema import Passage
+from prime.schema import Answer, Citation, Passage
 from prime.store import DB
 
 Bank = Literal["JPM", "BAC", "C", "WFC", "GS"]  # the keys of edgar.BANKS; a test keeps them in step
@@ -63,6 +69,48 @@ def search_filings(
     # The index never changes between deploys, so identical queries can be served from the CDN.
     response.headers["Cache-Control"] = "public, max-age=300, s-maxage=86400"
     return results
+
+
+class CitationCheck(BaseModel):
+    passage: str = Field(min_length=1, max_length=4000)
+    quote: str = Field(min_length=1, max_length=1000)
+    value: float = Field(allow_inf_nan=False)
+
+
+class SqlCheck(BaseModel):
+    sql: str = Field(min_length=1, max_length=1000)
+
+
+class NumberCheck(BaseModel):
+    text: str = Field(min_length=1, max_length=40)
+    caption: str = Field(default="", max_length=200)
+
+
+@app.post("/api/checks/citation")
+def check_citation(body: CitationCheck) -> dict[str, bool]:
+    passage = Passage(id="p", company="", fiscal_year=0, form="", section_path=[], text=body.passage)
+    cited = [Citation(passage_id="p", quote=body.quote)]
+    answer = Answer(answerable=True, text="", value=body.value, citations=cited)
+    return {"quote_found": quote_check(answer, {"p": passage}), "number_found": number_check(answer)}
+
+
+@app.post("/api/checks/sql")
+def check_sql(body: SqlCheck) -> dict[str, str | bool | None]:
+    """Say whether the agent's gate would let this query through. The query is parsed, never run."""
+    try:
+        return {"allowed": True, "sql": guard(body.sql), "reason": None}
+    except ValueError as e:
+        return {"allowed": False, "sql": None, "reason": str(e)}
+
+
+@app.post("/api/checks/number")
+def check_number(body: NumberCheck) -> dict[str, str | int | None]:
+    value, scale = parse_number(body.text), caption_scale(body.caption)
+    return {
+        "value": None if value is None else f"{value:f}",
+        "scale": scale,
+        "base_units": None if value is None else f"{value.scaleb(scale or 0):f}",
+    }
 
 
 @app.get("/api/health")

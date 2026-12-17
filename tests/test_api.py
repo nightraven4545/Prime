@@ -57,3 +57,50 @@ def test_missing_index_is_a_clear_503(tmp_path, monkeypatch):
 def test_committed_diagnostic_export_is_current():
     committed = json.loads(export.OUT.read_text(encoding="utf-8"))
     assert committed == json.loads(export.render()), "run `uv run python -m prime.export`"
+
+
+# --- checks ---
+
+PASSAGE = "Technology expense was $4,512 million in 2025."
+
+
+@pytest.mark.parametrize(
+    ("path", "body", "expected"),
+    [
+        ("citation", {"passage": PASSAGE, "quote": "expense was $4,512 million", "value": 4512},
+         {"quote_found": True, "number_found": True}),
+        ("citation", {"passage": PASSAGE, "quote": "expense was $4,215 million", "value": 4512},
+         {"quote_found": False, "number_found": False}),
+        ("sql", {"sql": "select value from facts"},
+         {"allowed": True, "sql": "SELECT value FROM facts LIMIT 200", "reason": None}),
+        ("sql", {"sql": "drop table facts"},
+         {"allowed": False, "sql": None, "reason": "only SELECT queries are allowed"}),
+        ("number", {"text": "(1,234)", "caption": "(in millions)"},
+         {"value": "-1234", "scale": 6, "base_units": "-1234000000"}),
+        ("number", {"text": "n/a"}, {"value": None, "scale": None, "base_units": None}),
+    ],
+)  # fmt: skip
+def test_checks(path, body, expected):
+    r = TestClient(main.app).post(f"/api/checks/{path}", json=body)
+    assert r.status_code == 200 and r.json() == expected
+
+
+def test_sql_check_explains_an_unparseable_query_in_plain_text():
+    r = TestClient(main.app).post("/api/checks/sql", json={"sql": "select (( from facts"})
+    assert r.status_code == 200 and not r.json()["allowed"] and "\x1b" not in r.json()["reason"]
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("citation", {"passage": "", "quote": "x", "value": 1}),
+        ("citation", {"passage": "x" * 4001, "quote": "x", "value": 1}),
+        ("citation", {"passage": "x", "quote": "x", "value": "many"}),
+        ("sql", {"sql": "x" * 1001}),
+        ("sql", {}),
+        ("number", {"text": "1" * 41}),
+        ("number", {"text": "1", "caption": "x" * 201}),
+    ],
+)
+def test_checks_reject_bad_input(path, body):
+    assert TestClient(main.app).post(f"/api/checks/{path}", json=body).status_code == 422

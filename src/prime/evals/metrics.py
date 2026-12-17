@@ -1,5 +1,6 @@
 """Evaluation metrics and the statistics used to report them."""
 
+import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -33,6 +34,16 @@ def bootstrap_ci(
     means = x[rng.integers(0, x.size, size=(n_resamples, x.size))].mean(axis=1)
     low, high = np.quantile(means, [(1 - level) / 2, (1 + level) / 2])
     return float(x.mean()), float(low), float(high)
+
+
+def wilson_interval(hits: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% interval for a proportion. Unlike the bootstrap, it stays wide when a small test scores 100%."""
+    if not 0 <= hits <= n or n == 0:
+        raise ValueError("need 0 <= hits <= n and n > 0")
+    p = hits / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def paired_bootstrap(

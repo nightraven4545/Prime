@@ -100,6 +100,8 @@ def test_guard_allows_selects_and_enforces_limit():
         "attach 'x.db'",
         "not sql at all ((",
         "pragma database_list",
+        "select 'unclosed from facts",
+        "select " + "(" * 400 + "1" + ")" * 400 + " from facts",
     ],
 )
 def test_guard_refuses(sql):
@@ -193,3 +195,11 @@ def test_tracer_appends_jsonl(tmp_path):
     t.event("model", tokens_in=10)
     lines = [json.loads(line) for line in (tmp_path / "traces" / "q1.jsonl").read_text().splitlines()]
     assert [e["kind"] for e in lines] == ["tool", "model"] and lines[0]["question_id"] == "q1"
+
+
+def test_wilson_interval_stays_wide_on_a_small_perfect_score():
+    low, high = m.wilson_interval(6, 6)
+    assert low == pytest.approx(0.61, abs=0.005) and high == pytest.approx(1.0)
+    assert m.bootstrap_ci([1.0] * 6)[1:] == (1.0, 1.0)  # why the per-type results do not use it
+    with pytest.raises(ValueError):
+        m.wilson_interval(3, 2)
