@@ -1,10 +1,21 @@
 # AI Value Diagnostic for Banks
 
-An interactive tool that estimates where AI creates value in a bank: it scores AI maturity, ranks AI use cases by value and feasibility, builds the business case (NPV, payback, sensitivity) and lays out a delivery roadmap. It also includes small, tested checks that decide whether an AI-generated answer about a financial report can be trusted.
+An interactive tool that estimates where AI creates value in a bank: it scores AI maturity, ranks AI use cases by value and feasibility, builds the business case (NPV, payback, sensitivity) and lays out a delivery roadmap. It also searches 15 bank annual reports, and includes small, tested checks that decide whether an AI-generated answer about a report can be trusted.
 
-![Overview page: AI maturity 2.3 of 5, four use cases ready now, portfolio value ₹626 crore, payback 2.1 years](docs/img/overview.png)
+**[Open the live site](https://prime-lyart-eta.vercel.app)** or read [how it was built](https://prime-lyart-eta.vercel.app/build).
 
-**Try it:** run it locally in two commands ([below](#how-do-i-run-it)). The examples use a fictional bank; every figure is an illustrative assumption.
+[![The site's opening screen: technology spend at five US banks, fiscal 2023 to 2025](docs/img/site.png)](https://prime-lyart-eta.vercel.app)
+
+The charts of US banks use figures from their 10-K filings. The diagnostic uses a fictional bank, and every figure for it is an illustrative assumption.
+
+## Results at a glance
+
+| What | Result | How far to trust it |
+|---|---|---|
+| Technology spend at five US banks, fiscal 2025 | $35.3bn, 6% to 17% of each bank's non-interest expense | Read from 10-K filings; each bank defines the line a little differently |
+| 10-K passages that mention AI, all five banks | 23 in fiscal 2023, 69 in fiscal 2025 | Counts mentions, not spending |
+| Value of 18 AI use cases for the sample bank | ₹626 crore over five years, payback in 2.1 years | Illustrative assumptions |
+| Search finds the right passage in its top 8 | 35 of 36 questions (95% interval 86% to 100%) | An upper bound: the search was tuned on the same questions, and nobody has independently reviewed the expected answers yet |
 
 ## What does it do?
 
@@ -42,13 +53,40 @@ For the fictional Sample Bank, a mid-sized private-sector bank:
 | Value them | Yearly benefit = baseline cost or revenue × expected impact × adoption, ramped up over time, minus build and running costs |
 | Sequence them | Use cases blocked by a weak area wait for the foundation work that fixes it |
 
+```mermaid
+flowchart LR
+  Q[24 answers<br/>questionnaire.yaml] --> D[Score maturity<br/>diagnostic.py]
+  D --> P[Rank use cases<br/>prioritize.py]
+  U[18 use cases<br/>use-case library] --> P
+  P --> B[Value them<br/>business_case.py]
+  B --> R[Sequence them<br/>roadmap.py]
+  R --> X[Export results<br/>export.py]
+  X --> W[Website<br/>web/]
+  R --> S[Streamlit app<br/>app.py]
+```
+
 The full formulas, assumptions and limits are in [Method and limits](docs/method.md), which is also a page in the app.
 
 ![Business case page: assumptions, value and payback, cash flow by year and a sensitivity chart](docs/img/business-case.png)
 
+## How does the filings assistant work?
+
+Everything except the dashed step is built and tested. The step where an AI model writes an answer is planned; today the site returns the matching passages themselves.
+
+```mermaid
+flowchart LR
+  E[SEC EDGAR<br/>15 10-Ks] --> G[Download<br/>ingest/edgar.py]
+  G --> T[Split and index<br/>20,026 passages, store.py]
+  T --> S[Keyword search<br/>retrieval/search.py]
+  S --> A[Write an answer<br/>planned]
+  A --> V[Check quotes and figures<br/>agent/verify.py]
+  S --> M[Evaluate on 42 questions<br/>evals/run.py]
+  style A stroke-dasharray: 5 5
+```
+
 ## How are AI answers checked before they are trusted?
 
-When an AI system answers a question from a financial report, it should show its source and its figure should be traceable. The app has a page where you can try each check:
+When an AI system answers a question from a financial report, it should show its source and its figure should be traceable. You can [try the first three checks](https://prime-lyart-eta.vercel.app/build#checks) on the site:
 
 - **Is the citation real?** The quoted text must appear word for word in the source, and the figure must appear in the quote.
 - **Is the database query safe?** The AI may only read, from approved tables, with a row limit. Deleting data or reading files is refused.
@@ -59,7 +97,7 @@ When an AI system answers a question from a financial report, it should show its
 
 ## How do I run it?
 
-With [uv](https://docs.astral.sh/uv/):
+The [live site](https://prime-lyart-eta.vercel.app) needs no setup. To run the full Streamlit app, where every input can be changed, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync --extra app
@@ -68,11 +106,34 @@ uv run streamlit run app.py
 
 Or with pip: `pip install -e ".[app]"` then `streamlit run app.py`. No API key or internet access is needed.
 
+To run the website, start the API and the front end in two terminals. Search also needs the filings index, built once: put `SEC_USER_AGENT="Your Name your@email"` in a `.env` file, which SEC EDGAR asks for, then run `uv run --env-file .env python -m prime.ingest.edgar` and `uv run python -m prime.store`. The rest works without it.
+
+```bash
+uv run python -m uvicorn api.main:app --port 8000
+npm --prefix web install && npm --prefix web run dev
+```
+
 To run the tests, linting and type checks: `make check`.
+
+## How is the project organised?
+
+```text
+src/prime/        the model, the filings pipeline, the checks and the evaluation
+  agent/          answer checks: citations and SQL
+  ingest/         EDGAR download, number and scale parsing
+  retrieval/      search over the filings
+  evals/          metrics and the evaluation run
+api/              search and check endpoints (FastAPI)
+web/              the website (Next.js)
+app.py, views/    the Streamlit app
+data/             questionnaire, bank baselines, use-case library, evaluation questions
+docs/             method, limits and screenshots
+tests/            tests for the formulas, checks, exports and API
+```
 
 ## What is in progress?
 
-A filings analysis assistant that answers questions about banks' technology and AI spending from their published annual reports, cites the exact passages it used, and declines when the reports do not say. It will come with an evaluation that measures how often answers are right, what they cost and where they fail. The checks above are its first tested parts; there are no results to report yet.
+The answering step of the filings assistant: an AI model that replies to questions about banks' technology and AI spending, cites the exact passages it used, and declines when the reports do not say. The search, the checks and the evaluation questions it needs are built; the model step is not, so there are no results for answer quality, cost or failures yet.
 
 ## What are the limits?
 
@@ -83,7 +144,7 @@ A filings analysis assistant that answers questions about banks' technology and 
 ## Frequently asked questions
 
 **Is the data real?**
-No. Sample Bank is fictional and its figures are round numbers chosen to illustrate how the model behaves.
+Partly. The figures for JPMorgan Chase, Bank of America, Citigroup, Wells Fargo and Goldman Sachs come from their 10-K filings. Sample Bank, used for the diagnostic, is fictional and its figures are round numbers chosen to illustrate how the model behaves.
 
 **Can I use my own numbers?**
 Yes. Change the answers and assumptions in the app, or edit the files in `data/` (questionnaire, bank baselines, use-case library).
@@ -98,11 +159,11 @@ They are stated as low, base and high cases for each use case. The sensitivity c
 The method is general. The use-case library and baselines are written for a bank, so another sector needs its own versions of those two files.
 
 **How was it built?**
-In Python with pandas, Plotly and Streamlit, with tests for the financial formulas and each check. An AI coding assistant was used to write code and first drafts; the design, assumptions and review are the author's.
+In Python, with a FastAPI service and a Next.js site on top, and tests for the financial formulas and each check. An AI coding assistant was used to write code and first drafts; the design, assumptions and review are the author's.
 
 ## Built with
 
-Python · pandas · NumPy · Plotly · Streamlit · Pydantic · sqlglot · pytest · Ruff · mypy
+Python · pandas · NumPy · Pydantic · sqlglot · SQLite · FastAPI · Next.js · React · Tailwind CSS · Motion · Streamlit · Plotly · pytest · Ruff · mypy
 
 ## Licence
 

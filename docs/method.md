@@ -1,6 +1,6 @@
 # Method and limits
 
-How the diagnostic turns answers and baselines into a recommendation, what it assumes, and where it stops being reliable.
+How the diagnostic turns answers and baselines into a recommendation, what it assumes, and where it stops being reliable. For the order the project was built in and the search evaluation, see [How it was built](https://prime-lyart-eta.vercel.app/build).
 
 ## How is AI maturity scored?
 
