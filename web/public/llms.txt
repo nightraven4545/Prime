@@ -1,0 +1,20 @@
+# Prime: AI value diagnostic for banks
+
+> Prime is an open-source tool that shows where AI pays off in a bank, and what it is worth. It scores AI maturity, ranks 18 AI use cases by value and feasibility, builds the business case and sets out a roadmap. It also searches 15 annual reports (10-K filings) from JPMorgan Chase, Citigroup, Bank of America, Wells Fargo and Goldman Sachs.
+
+Key facts, December 2026:
+
+- The five banks reported $35.3 billion of technology spending for fiscal 2025, up 14% from fiscal 2023. Source: their 10-K filings. Each bank defines the line differently.
+- Passages mentioning AI in those filings rose from 23 for fiscal 2023 to 69 for fiscal 2025. This counts mentions, not spending.
+- The diagnostic uses a fictional bank. Its value of 626 crore rupees over five years is an illustrative assumption, not a benchmark.
+- The filings search returns passages. A step where an AI model writes answers is planned, not built.
+
+## Pages
+
+- [Home](https://prime-lyart-eta.vercel.app/): bank spending charts, use-case ranking, business case sliders, roadmap and filings search
+- [How it was built](https://prime-lyart-eta.vercel.app/build): milestones, search evaluation and live answer checks
+
+## Source
+
+- [README](https://github.com/nightraven4545/Prime#readme): figures by bank, with links to each filing
+- [Method and limits](https://github.com/nightraven4545/Prime/blob/HEAD/docs/method.md): formulas, assumptions and limits

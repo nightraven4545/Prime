@@ -1,3 +1,4 @@
+export const SITE = "https://prime-lyart-eta.vercel.app";
 export const REPO = "https://github.com/nightraven4545/Prime";
 export const src = (path: string) => `${REPO}/blob/HEAD/${path}`;
 

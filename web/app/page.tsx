@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRightIcon, GithubLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import d from "@/data/diagnostic.json";
 import f from "@/data/filings.json";
 import { AiDots, Figure, MaturityBars, PriorityScatter, SpendShare, Table, TechColumns, TechSlope, Tornado } from "./charts";
 import { Flow, Roadmap } from "./diagrams";
-import { BANKS, REPO, SHORT, crore, percent, src, usdBn } from "./format";
+import { BANKS, REPO, SHORT, SITE, crore, percent, src, usdBn } from "./format";
 import { Scenarios } from "./scenarios";
 import { FilingsSearch } from "./search";
 import { Story, type Step } from "./story";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const h = d.headline;
 const latest = f.years.length - 1;
@@ -117,12 +120,26 @@ const STEPS: Step[] = [
   },
 ];
 
+// Structured data for search engines. It is built from constants, so nothing in it needs escaping.
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "Prime: AI value diagnostic for banks",
+  description: "Scores a bank's AI maturity, ranks AI use cases, builds the business case and searches five US banks' 10-K filings.",
+  url: SITE,
+  codeRepository: REPO,
+  programmingLanguage: ["Python", "TypeScript"],
+  license: "https://opensource.org/license/mit",
+  author: { "@type": "Person", name: "nightraven4545", url: "https://github.com/nightraven4545" },
+});
+
 const H2 = "max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight md:text-4xl";
 const LEAD = "mt-4 max-w-[62ch] leading-relaxed text-muted";
 
 export default function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 md:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <section className="grid items-center gap-12 pt-12 pb-20 md:pt-16 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:pb-28 [&>*]:min-w-0">
         <div>
           <h1 className="text-4xl leading-[1.06] text-balance font-semibold tracking-tight md:text-5xl">

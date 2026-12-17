@@ -1,121 +1,167 @@
-# AI Value Diagnostic for Banks
+# Prime: AI value diagnostic for banks
 
-An interactive tool that estimates where AI creates value in a bank: it scores AI maturity, ranks AI use cases by value and feasibility, builds the business case (NPV, payback, sensitivity) and lays out a delivery roadmap. It also searches 15 bank annual reports, and includes small, tested checks that decide whether an AI-generated answer about a report can be trusted.
+**Prime is an open-source tool that shows where AI pays off in a bank, and what it is worth.** It scores a bank's AI maturity, ranks 18 AI use cases by value and feasibility, builds the business case, and sets out a delivery roadmap. It also searches 15 annual reports from five large US banks.
 
-**[Open the live site](https://prime-lyart-eta.vercel.app)** or read [how it was built](https://prime-lyart-eta.vercel.app/build).
+[![Tests](https://github.com/nightraven4545/Prime/actions/workflows/ci.yml/badge.svg)](https://github.com/nightraven4545/Prime/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1f66be)](LICENSE) ![Python 3.12](https://img.shields.io/badge/python-3.12-1f66be)
 
-[![The site's opening screen: technology spend at five US banks, fiscal 2023 to 2025](docs/img/site.png)](https://prime-lyart-eta.vercel.app)
+**[Open the live site](https://prime-lyart-eta.vercel.app)** · [Try the business case](https://prime-lyart-eta.vercel.app/#explorer) · [See how it was built](https://prime-lyart-eta.vercel.app/build)
 
-The charts of US banks use figures from their 10-K filings. The diagnostic uses a fictional bank, and every figure for it is an illustrative assumption.
+<a href="https://prime-lyart-eta.vercel.app">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/site-dark.png">
+  <img src="docs/img/site-light.png" width="100%" alt="Prime home page with a column chart of technology spend at JPMorgan Chase, Citigroup, Bank of America, Wells Fargo and Goldman Sachs, fiscal 2023 to 2025">
+</picture>
+</a>
 
-## Results at a glance
+## Key findings
 
-| What | Result | How far to trust it |
-|---|---|---|
-| Technology spend at five US banks, fiscal 2025 | $35.3bn, 6% to 17% of each bank's non-interest expense | Read from 10-K filings; each bank defines the line a little differently |
-| 10-K passages that mention AI, all five banks | 23 in fiscal 2023, 69 in fiscal 2025 | Counts mentions, not spending |
-| Value of 18 AI use cases for the sample bank | ₹626 crore over five years, payback in 2.1 years | Illustrative assumptions |
-| Search finds the right passage in its top 8 | 35 of 36 questions (95% interval 86% to 100%) | An upper bound: the search was tuned on the same questions, and nobody has independently reviewed the expected answers yet |
+- **Five US banks spent $35.3 billion on technology in fiscal 2025**, up 14% in two years. That was 6% to 17% of each bank's non-interest expense.
+- **Mentions of AI in their annual reports tripled**, from 23 passages for fiscal 2023 to 69 for fiscal 2025.
+- **Four of 18 AI use cases can start now** at the example bank. The other 14 wait for work on data or adoption.
+- **The example programme is worth ₹626 crore over five years** and pays back in 2.1 years. Impact per use case drives that value far more than cost does.
 
-## What does it do?
+The bank figures come from 10-K filings. The example bank is fictional, and its figures are illustrative assumptions.
 
-1. **Maturity assessment.** Twenty-four questions across six areas (strategy, talent, operating model, technology, data, adoption) give a score from 1 to 5 and show which areas hold AI back.
-2. **Use-case prioritisation.** Eighteen banking AI use cases, from KYC document extraction to fraud scoring and relationship-manager assistants, are placed by value and feasibility and grouped into delivery waves.
-3. **Business case.** Cash flows, net present value and payback for the portfolio, with a sensitivity chart showing which assumptions matter most.
-4. **Roadmap.** Foundation work first, then use cases by wave, each with a milestone and a success measure.
+## How much do US banks spend on technology?
 
-Every input can be changed in the app, and every page updates.
+JPMorgan Chase spent the most in fiscal 2025, at $11.0 billion. Wells Fargo's spending grew fastest, up 33% since fiscal 2023. Citigroup's took the largest share of its expenses, at 17.1%.
 
-## Who is it for?
+| Bank (links to fiscal 2025 10-K) | Fiscal 2023 | Fiscal 2025 | Growth | Share of non-interest expense, 2025 | Passages mentioning AI, 2023 → 2025 |
+|---|--:|--:|--:|--:|--:|
+| [JPMorgan Chase](https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm) | $9.2bn | $11.0bn | +19% | 11.5% | 2 → 12 |
+| [Citigroup](https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/c-20251231.htm) | $9.1bn | $9.4bn | +3% | 17.1% | 3 → 15 |
+| [Bank of America](https://www.sec.gov/Archives/edgar/data/70858/000007085826000157/bac-20251231.htm) | $6.7bn | $7.5bn | +11% | 10.7% | 9 → 20 |
+| [Wells Fargo](https://www.sec.gov/Archives/edgar/data/72971/000007297126000133/wfc-20251231_d2.htm) | $3.9bn | $5.2bn | +33% | 9.5% | 2 → 6 |
+| [Goldman Sachs](https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/gs-20251231.htm) | $1.9bn | $2.2bn | +13% | 5.8% | 7 → 16 |
+| **All five** | **$30.9bn** | **$35.3bn** | **+14%** | **11.3%** | **23 → 69** |
 
-- **Strategy and transformation teams** who need a first, structured view of AI opportunities and their economics.
-- **Analysts** who want a transparent model they can inspect and adapt, rather than a black box.
-- **People building AI assistants for finance** who want simple, testable rules for when an answer can be trusted.
+Source: 10-K filings from [SEC EDGAR](https://www.sec.gov/edgar), read in December 2026. Banks define the technology line differently: Wells Fargo's, for example, also covers telecommunications and equipment. Passage counts measure mentions of AI, not spending on it.
 
-## What does the example show?
+<a href="https://prime-lyart-eta.vercel.app/#diagnostic">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/spending-dark.png">
+  <img src="docs/img/spending-light.png" width="100%" alt="Line chart of technology spend at five US banks, fiscal 2023 to 2025: JPMorgan up 19%, Citi 3%, Bank of America 11%, Wells Fargo 33% and Goldman Sachs 13%">
+</picture>
+</a>
 
-For the fictional Sample Bank, a mid-sized private-sector bank:
+## What does Prime do?
 
-- Technology is the strongest area (3.25 of 5); data and adoption fall below the threshold (1.75 each).
-- Four technology-led use cases can start now; fourteen wait on data or adoption foundations.
-- The full programme is worth ₹626 crore in net present value over five years and pays back in 2.1 years.
-- Three use cases do not pay back within five years and are marked to hold.
-- The result depends most on how much impact each use case delivers and how widely it is adopted; build cost matters far less.
+1. **Scores AI maturity.** Twenty-four questions across strategy, talent, operating model, technology, data and adoption give a score from 1 to 5.
+2. **Ranks AI use cases.** Eighteen banking use cases, from KYC document extraction to fraud scoring, are placed by value and feasibility.
+3. **Builds the business case.** It works out cash flows, net present value and payback, and shows which assumptions matter most.
+4. **Plans the roadmap.** Foundation work comes first, then three waves of use cases, each with a milestone.
+5. **Searches bank filings.** Keyword search over 20,026 passages returns the filing text itself, with its bank, year and section.
 
-![Priorities page: use cases plotted by value and feasibility, coloured by delivery wave](docs/img/priorities.png)
+It is for strategy and transformation teams who need a first view of AI's value, analysts who want a model they can inspect, and people who build AI tools for finance.
 
-## How does it work?
+## Which AI use cases should a bank start with?
 
-| Step | In plain terms |
-|---|---|
-| Score maturity | Average the answers for each area; flag any area below 2 out of 5 |
-| Rank use cases | Rate each one by how ready the two areas it depends on are, adjusted for complexity |
-| Value them | Yearly benefit = baseline cost or revenue × expected impact × adoption, ramped up over time, minus build and running costs |
-| Sequence them | Use cases blocked by a weak area wait for the foundation work that fixes it |
+Start with use cases that rely on the bank's strongest areas. At the example bank those are document extraction for account opening and KYC, a coding assistant for software engineers, automated testing and code migration, and cloud spend optimisation. They lean on technology, its strongest area (3.25 of 5), and avoid data and adoption, its weakest (1.75 each).
+
+<a href="https://prime-lyart-eta.vercel.app/#diagnostic">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/priorities-dark.png">
+  <img src="docs/img/priorities-light.png" width="100%" alt="Scatter chart of 18 AI use cases by feasibility and net present value; KYC documents, coding assistant, testing and cloud spend are in wave 1 and can start now">
+</picture>
+</a>
+
+## How is the value of AI in a bank calculated?
+
+Each use case earns a yearly benefit equal to its baseline cost or revenue, times expected impact, times adoption. Prime ramps that benefit up over time, subtracts build and running costs, and discounts the cash flows at 12%. Use cases that depend on a weak area wait for the work that fixes it.
+
+On the [live site](https://prime-lyart-eta.vercel.app/#explorer) you can change impact, adoption, the discount rate and the start date. In the weakest case the programme never pays back within five years.
+
+<a href="https://prime-lyart-eta.vercel.app/#explorer">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/business-case-dark.png">
+  <img src="docs/img/business-case-light.png" width="100%" alt="Business case explorer with sliders for impact, adoption and discount rate, showing a net present value of ₹626 crore, payback in 2.1 years and a cumulative cash flow curve">
+</picture>
+</a>
 
 ```mermaid
 flowchart LR
-  Q[24 answers<br/>questionnaire.yaml] --> D[Score maturity<br/>diagnostic.py]
+  Q[24 answers] --> D[Score maturity<br/>diagnostic.py]
   D --> P[Rank use cases<br/>prioritize.py]
-  U[18 use cases<br/>use-case library] --> P
   P --> B[Value them<br/>business_case.py]
   B --> R[Sequence them<br/>roadmap.py]
-  R --> X[Export results<br/>export.py]
-  X --> W[Website<br/>web/]
-  R --> S[Streamlit app<br/>app.py]
+  R --> X[Export<br/>export.py]
+  X --> W[Website]
 ```
 
-The full formulas, assumptions and limits are in [Method and limits](docs/method.md), which is also a page in the app.
+The formulas, assumptions and limits are in [Method and limits](docs/method.md).
 
-![Business case page: assumptions, value and payback, cash flow by year and a sensitivity chart](docs/img/business-case.png)
+## How do you check an AI answer about a financial report?
 
-## How does the filings assistant work?
+Prime tests three things before an answer should be trusted. You can [try each check](https://prime-lyart-eta.vercel.app/build#checks) on the site.
 
-Everything except the dashed step is built and tested. The step where an AI model writes an answer is planned; today the site returns the matching passages themselves.
+| Check | What must be true |
+|---|---|
+| Is the citation real? | The quote appears word for word in the source, and the figure appears in the quote |
+| Is the query safe? | It only reads, uses approved tables and returns at most 200 rows |
+| Is the number read correctly? | Brackets, dashes and scales such as lakh, million and crore are handled explicitly |
+
+<a href="https://prime-lyart-eta.vercel.app/build#checks">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/checks-dark.png">
+  <img src="docs/img/checks-light.png" width="100%" alt="Citation check on a Wells Fargo passage: the quote is found in the passage, but the figure 5302 is not in the quote, so it fails">
+</picture>
+</a>
+
+## How accurate is the filings search?
+
+The right passage is in the top 8 results for 35 of 36 test questions (95% interval: 86% to 100%). Plain keyword search found 20. Treat 35 as an upper bound: the search terms were tuned on the same questions, and nobody has independently reviewed the expected answers yet.
+
+The step where an AI model writes an answer is planned, not built. Today the site returns the matching passages.
 
 ```mermaid
 flowchart LR
-  E[SEC EDGAR<br/>15 10-Ks] --> G[Download<br/>ingest/edgar.py]
-  G --> T[Split and index<br/>20,026 passages, store.py]
-  T --> S[Keyword search<br/>retrieval/search.py]
+  E[15 10-K filings] --> G[Download<br/>edgar.py]
+  G --> T[Index 20,026 passages<br/>store.py]
+  T --> S[Search<br/>search.py]
   S --> A[Write an answer<br/>planned]
-  A --> V[Check quotes and figures<br/>agent/verify.py]
-  S --> M[Evaluate on 42 questions<br/>evals/run.py]
+  A --> V[Check it<br/>verify.py]
+  S --> M[Evaluate<br/>evals/run.py]
   style A stroke-dasharray: 5 5
 ```
 
-## How are AI answers checked before they are trusted?
+## How do I run Prime?
 
-When an AI system answers a question from a financial report, it should show its source and its figure should be traceable. You can [try the first three checks](https://prime-lyart-eta.vercel.app/build#checks) on the site:
-
-- **Is the citation real?** The quoted text must appear word for word in the source, and the figure must appear in the quote.
-- **Is the database query safe?** The AI may only read, from approved tables, with a row limit. Deleting data or reading files is refused.
-- **Is the number read correctly?** Brackets, dashes and table scales such as thousand, lakh, million and crore are handled explicitly.
-- **How sure are we?** Test accuracy is shown with a confidence interval, so a small test is not mistaken for a precise one.
-
-![Checks page: a citation check showing the quote and figure both verified](docs/img/checks.png)
-
-## How do I run it?
-
-The [live site](https://prime-lyart-eta.vercel.app) needs no setup. To run the full Streamlit app, where every input can be changed, with [uv](https://docs.astral.sh/uv/):
+The [live site](https://prime-lyart-eta.vercel.app) needs no setup. To change every input yourself, run the full Streamlit app with [uv](https://docs.astral.sh/uv/). It needs no API key or internet access.
 
 ```bash
+git clone https://github.com/nightraven4545/Prime.git
+cd Prime
 uv sync --extra app
 uv run streamlit run app.py
 ```
 
-Or with pip: `pip install -e ".[app]"` then `streamlit run app.py`. No API key or internet access is needed.
+<details>
+<summary>Run the website and the filings search</summary>
 
-To run the website, start the API and the front end in two terminals. Search also needs the filings index, built once: put `SEC_USER_AGENT="Your Name your@email"` in a `.env` file, which SEC EDGAR asks for, then run `uv run --env-file .env python -m prime.ingest.edgar` and `uv run python -m prime.store`. The rest works without it.
+Start the API and the website in two terminals:
 
 ```bash
 uv run python -m uvicorn api.main:app --port 8000
-npm --prefix web install && npm --prefix web run dev
 ```
 
-To run the tests, linting and type checks: `make check`.
+```bash
+npm --prefix web install
+npm --prefix web run dev
+```
 
-## How is the project organised?
+Search also needs the filings index, built once. SEC EDGAR asks who is downloading, so first put `SEC_USER_AGENT="Your Name your@email"` in a `.env` file. Then run:
+
+```bash
+uv run --env-file .env python -m prime.ingest.edgar
+uv run python -m prime.store
+```
+
+Run the tests, linting and type checks with `make check`.
+
+</details>
+
+<details>
+<summary>Project layout</summary>
 
 ```text
 src/prime/        the model, the filings pipeline, the checks and the evaluation
@@ -131,39 +177,37 @@ docs/             method, limits and screenshots
 tests/            tests for the formulas, checks, exports and API
 ```
 
-## What is in progress?
-
-The answering step of the filings assistant: an AI model that replies to questions about banks' technology and AI spending, cites the exact passages it used, and declines when the reports do not say. The search, the checks and the evaluation questions it needs are built; the model step is not, so there are no results for answer quality, cost or failures yet.
-
-## What are the limits?
-
-- The sample bank and the impact of each use case are assumptions, not benchmarks.
-- Use cases are valued one at a time, so overlaps between them are not netted off.
-- Figures are pre-tax and there is no comparison with peer banks yet.
+</details>
 
 ## Frequently asked questions
 
-**Is the data real?**
-Partly. The figures for JPMorgan Chase, Bank of America, Citigroup, Wells Fargo and Goldman Sachs come from their 10-K filings. Sample Bank, used for the diagnostic, is fictional and its figures are round numbers chosen to illustrate how the model behaves.
+### Is the data real?
 
-**Can I use my own numbers?**
-Yes. Change the answers and assumptions in the app, or edit the files in `data/` (questionnaire, bank baselines, use-case library).
+The figures for JPMorgan Chase, Citigroup, Bank of America, Wells Fargo and Goldman Sachs come from their 10-K filings. Sample Bank, used in the diagnostic, is fictional. Its figures are round numbers that show how the model behaves.
 
-**Does it need an AI model or an API key?**
-No. All scoring and financial calculations are ordinary Python and run offline.
+### Can I use my own bank's numbers?
 
-**Where do the impact estimates come from?**
-They are stated as low, base and high cases for each use case. The sensitivity chart shows they are the largest source of uncertainty, so they are the first thing to replace with measured pilot results.
+Yes. Change the answers and assumptions in the Streamlit app, or edit the questionnaire, bank baselines and use-case library in `data/`.
 
-**Can it be used outside banking?**
-The method is general. The use-case library and baselines are written for a bank, so another sector needs its own versions of those two files.
+### Does Prime need an AI model or an API key?
 
-**How was it built?**
-In Python, with a FastAPI service and a Next.js site on top, and tests for the financial formulas and each check. An AI coding assistant was used to write code and first drafts; the design, assumptions and review are the author's.
+No. The scoring, the financial model, the search and the checks are ordinary Python.
+
+### Where do the impact estimates come from?
+
+They are assumptions, with a low, base and high case for each use case. They are the largest source of uncertainty, so replace them first with measured pilot results.
+
+### What are the limits of the model?
+
+Use cases are valued one at a time, so any overlap between them is counted twice. Figures are pre-tax and leave out inflation and any value after year five.
+
+### Can it be used outside banking?
+
+The method is general. Another sector needs its own use-case library and baselines.
 
 ## Built with
 
-Python · pandas · NumPy · Pydantic · sqlglot · SQLite · FastAPI · Next.js · React · Tailwind CSS · Motion · Streamlit · Plotly · pytest · Ruff · mypy
+Python, pandas, Pydantic, sqlglot, SQLite, FastAPI, Next.js, React, Tailwind CSS, Streamlit and Plotly.
 
 ## Licence
 

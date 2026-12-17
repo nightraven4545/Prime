@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr";
-import { REPO, src } from "./format";
+import { REPO, SITE, src } from "./format";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -12,6 +12,7 @@ const description =
   "Where AI pays off in a bank: a data story from fifteen 10-Ks, a business case you can change, and a search that shows its sources.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "Prime: AI value diagnostic for banks", template: "%s | Prime" },
   description,
   openGraph: { title: "Prime: AI value diagnostic for banks", description, type: "website" },

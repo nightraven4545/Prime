@@ -8,6 +8,7 @@ import { Checks } from "./checks";
 
 export const metadata: Metadata = {
   title: "How it was built",
+  alternates: { canonical: "/build" },
   description: "How Prime was built: six milestones, the search evaluation, and three checks you can run.",
 };
 

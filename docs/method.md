@@ -59,10 +59,6 @@ The "Try the AI answer checks" page runs the same code that checks answers in th
 - **Calculator.** Arithmetic goes through a calculator that accepts numbers and operators only, never code.
 - **Uncertainty.** Accuracy from a test set is reported with a resampled 95% interval, so a small test is not read as a precise result.
 
-## How was AI used to build this?
-
-The code and first drafts of the text were written with an AI coding assistant. The scope, scoring rules and assumptions were chosen and reviewed by the author, and the results are checked by automated tests: the finance formulas against hand-worked cases, and each check against cases it must accept and cases it must refuse.
-
 ## Chart colours
 
 Colours were checked with a palette validator for colour-blind separation and contrast in light and dark mode. Colour is never the only signal: areas below the gate are also labelled in text, and every chart has a table view or a written caption.
