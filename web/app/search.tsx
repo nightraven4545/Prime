@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { BANKS } from "./format";
 
 type Passage = {
   id: string;
@@ -14,10 +15,9 @@ type Passage = {
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "done"; results: Passage[] }
+  | { kind: "done"; query: string; results: Passage[] }
   | { kind: "error"; message: string };
 
-const BANKS = { JPM: "JPMorgan Chase", BAC: "Bank of America", C: "Citigroup", WFC: "Wells Fargo", GS: "Goldman Sachs" };
 const YEARS = [2025, 2024, 2023];
 const EXAMPLES = [
   { q: "technology expense", company: "JPM", year: "2024" },
@@ -46,7 +46,7 @@ export function FilingsSearch() {
         setState({ kind: "error", message: detail });
         return;
       }
-      setState({ kind: "done", results: body as Passage[] });
+      setState({ kind: "done", query, results: body as Passage[] });
     } catch {
       setState({ kind: "error", message: "The search service could not be reached. Check your connection and try again." });
     }
@@ -125,32 +125,46 @@ export function FilingsSearch() {
           </p>
         )}
         {state.kind === "done" && state.results.length > 0 && (
-          <ol className="divide-y divide-line">
-            {state.results.map((p) => <Result key={p.id} p={p} />)}
-          </ol>
+          <>
+            <p className="mb-5 text-sm text-muted">
+              {state.results.length === 1 ? "1 passage" : `Top ${state.results.length} passages`}, best match first
+            </p>
+            <ol className="divide-y divide-line">
+              {state.results.map((p) => <Result key={p.id} p={p} query={state.query} />)}
+            </ol>
+          </>
         )}
       </div>
     </div>
   );
 }
 
-function Result({ p }: { p: Passage }) {
+/** Mark the words of the query in the text. Short words are skipped unless they are capitals, such as AI. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const words = (query.match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length > 3 || /^\p{Lu}{2,}$/u.test(w));
+  if (!words.length) return text;
+  // The search stems words, so a match may continue past the query word: "expense" also marks "expenses".
+  const parts = text.split(new RegExp(`\\b((?:${words.join("|")})\\w{0,3})\\b`, "gi"));
+  return parts.map((part, i) => (i % 2 ? <mark key={i} className="rounded-[2px] bg-accent/15 text-fg">{part}</mark> : part));
+}
+
+function Result({ p, query }: { p: Passage; query: string }) {
   const where = [BANKS[p.company as keyof typeof BANKS] ?? p.company, `FY${p.fiscal_year}`].join(" ");
   const section = p.section_path.join(", ");
   return (
     <li className="py-5 first:pt-0">
       <p className="text-sm">
         <span className="font-medium">{where}</span>
-        {section && <span className="text-muted"> · {section}</span>}
+        {section && <span className="text-muted">, {section}</span>}
       </p>
-      {p.is_table ? <PassageTable text={p.text} /> : (
-        <p className="mt-2 max-w-[75ch] text-sm leading-relaxed text-muted">{p.text}</p>
+      {p.is_table ? <PassageTable text={p.text} query={query} /> : (
+        <p className="mt-2 max-w-[75ch] text-sm leading-relaxed text-muted"><Highlight text={p.text} query={query} /></p>
       )}
     </li>
   );
 }
 
-function PassageTable({ text }: { text: string }) {
+function PassageTable({ text, query }: { text: string; query: string }) {
   const lines = text.split("\n");
   const rows = lines.filter((l) => l.includes(" | "));
   const caption = lines.filter((l) => !l.includes(" | ")).join(" ");
@@ -163,7 +177,7 @@ function PassageTable({ text }: { text: string }) {
           {shown.map((row, i) => (
             <tr key={i}>
               {row.split(" | ").map((cell, j) => (
-                <td key={j} className={`py-1 pr-4 ${j ? "text-right font-mono tabular-nums" : ""}`}>{cell}</td>
+                <td key={j} className={`py-1 pr-4 ${j ? "text-right font-mono tabular-nums" : ""}`}><Highlight text={cell} query={query} /></td>
               ))}
             </tr>
           ))}

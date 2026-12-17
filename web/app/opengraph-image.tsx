@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import d from "@/data/diagnostic.json";
-import { crore } from "./charts";
+import { crore } from "./format";
 
 export const alt = "Prime: where AI pays off in a bank, and what it is worth";
 export const size = { width: 1200, height: 630 };

@@ -1,210 +1,248 @@
-import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRightIcon, GithubLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import d from "@/data/diagnostic.json";
-import { MaturityBars, PriorityScatter, Tornado, crore } from "./charts";
+import f from "@/data/filings.json";
+import { AiDots, Figure, MaturityBars, PriorityScatter, SpendShare, Table, TechColumns, TechSlope, Tornado } from "./charts";
+import { Flow, Roadmap } from "./diagrams";
+import { BANKS, REPO, SHORT, crore, percent, src, usdBn } from "./format";
+import { Scenarios } from "./scenarios";
 import { FilingsSearch } from "./search";
-import screenshot from "@/public/overview.png";
-
-const REPO = "https://github.com/nightraven4545/Prime";
-const src = (path: string) => `${REPO}/blob/HEAD/${path}`;
+import { Story, type Step } from "./story";
 
 const h = d.headline;
+const latest = f.years.length - 1;
+const fy = f.years[latest];
+const banks = f.banks.toSorted((a, b) => b.tech_usd_m[latest] - a.tech_usd_m[latest]);
+const total = (year: number, key: "tech_usd_m" | "ai_passages") => banks.reduce((sum, b) => sum + b[key][year], 0);
+const shares = banks.map((b) => b.tech_usd_m[latest] / b.expense_usd_m[latest]);
+const growth = (b: (typeof banks)[number]) => b.tech_usd_m[latest] / b.tech_usd_m[0] - 1;
+const fastest = banks.reduce((a, b) => (growth(b) > growth(a) ? b : a));
 const best = d.dimensions.reduce((a, b) => (b.score > a.score ? b : a));
-const gated = d.dimensions.filter((x) => x.gated).map((x) => x.name.toLowerCase());
+const gated = d.dimensions.filter((x) => x.gated);
 const impact = d.sensitivity[0];
-const WAVES = [
-  { wave: 0, title: "Foundations", when: "Year 0" },
-  { wave: 1, title: "Wave 1", when: "Starts now" },
-  { wave: 2, title: "Wave 2", when: "From year 1" },
-  { wave: 3, title: "Wave 3", when: "From year 2" },
+const name = (ticker: string) => BANKS[ticker as keyof typeof BANKS];
+const num = (x: number) => x.toLocaleString("en-US");
+
+const SOURCE = (
+  <>
+    Source: 10-K filings from SEC EDGAR. The lines are not identical: {name(f.read_from_text.ticker)}&rsquo;s also covers
+    telecommunications and equipment, and its {f.read_from_text.year} figure is read from the filing text because the
+    tagged data leaves it out.
+  </>
+);
+
+const STEPS: Step[] = [
+  {
+    title: `Five US banks spent ${usdBn(total(latest, "tech_usd_m")).replace(/\.\d/, "")} on technology in a year.`,
+    body: (
+      <p>
+        {name(banks[0].ticker)} alone reported {usdBn(banks[0].tech_usd_m[latest])} for fiscal {fy}. Technology takes
+        between {percent(Math.min(...shares))} and {percent(Math.max(...shares))} of each bank&rsquo;s non-interest expense.
+      </p>
+    ),
+    chart: <Figure title={`Technology within non-interest expense, fiscal ${fy}`} note={SOURCE}><SpendShare banks={banks} years={f.years} /></Figure>,
+    table: (
+      <Table caption={`Technology spend and non-interest expense, fiscal ${fy}, US$ million`} head={["Bank", "Technology, $m", "All expense, $m", "Share"]}
+        rows={banks.map((b, i) => [SHORT[b.ticker], num(b.tech_usd_m[latest]), num(b.expense_usd_m[latest]), `${(shares[i] * 100).toFixed(1)}%`])} />
+    ),
+  },
+  {
+    title: "All five spend more than they did two years earlier.",
+    body: (
+      <p>
+        {name(fastest.ticker)}&rsquo;s line grew fastest, up {percent(growth(fastest))} since fiscal {f.years[0]}. Citigroup&rsquo;s
+        dipped in 2024, then passed its 2023 level.
+      </p>
+    ),
+    chart: <Figure title="Technology spend, US$ billion" note={SOURCE}><TechSlope banks={banks} years={f.years} /></Figure>,
+    table: (
+      <Table caption="Technology spend by fiscal year, US$ million" head={["Bank", ...f.years.map((y) => `FY${y}, $m`)]}
+        rows={banks.map((b) => [SHORT[b.ticker], ...b.tech_usd_m.map(num)])} />
+    ),
+  },
+  {
+    title: "AI is moving into the annual report.",
+    body: (
+      <p>
+        Passages that mention AI rose at every bank, in both years: {total(0, "ai_passages")} across the five filings for
+        fiscal {f.years[0]}, {total(latest, "ai_passages")} for {fy}. This counts mentions, not money.
+      </p>
+    ),
+    chart: (
+      <Figure title="Passages mentioning AI in each 10-K" note={`A passage is a paragraph group of about 200 words, or one table. Matches “AI” or “artificial intelligence” as whole words, across ${num(f.passages)} passages.`}>
+        <AiDots banks={banks} years={f.years} />
+      </Figure>
+    ),
+    table: (
+      <Table caption="Passages mentioning AI by fiscal year" head={["Bank", ...f.years.map((y) => `FY${y}`)]}
+        rows={banks.map((b) => [SHORT[b.ticker], ...b.ai_passages])} />
+    ),
+  },
+  {
+    title: "For a mid-sized bank, readiness decides where to start.",
+    body: (
+      <p>
+        From here the bank is fictional. {d.bank.name} scores {best.score} of 5 on {best.name.toLowerCase()}, but{" "}
+        {gated.map((g) => g.name.toLowerCase()).join(" and ")} score {gated[0].score}, below the gate of {d.gate}. Weak areas
+        hold back every use case that depends on them.
+      </p>
+    ),
+    chart: (
+      <Figure title={`AI maturity of ${d.bank.name} by area, 1 to 5`} note="Illustrative answers to 24 questions, four per area.">
+        <MaturityBars dimensions={d.dimensions} gate={d.gate} />
+      </Figure>
+    ),
+    table: (
+      <Table caption="AI maturity by area" head={["Area", "Score", "Gate"]}
+        rows={d.dimensions.map((x) => [x.name, x.score.toFixed(2), x.gated ? "Below" : "Passes"])} />
+    ),
+  },
+  {
+    title: `${h.ready_now === 4 ? "Four" : h.ready_now} of ${h.use_cases} AI use cases can start now.`,
+    body: (
+      <p>
+        They lean on the bank&rsquo;s stronger areas, and include its two most valuable ideas. The other{" "}
+        {h.use_cases - h.ready_now} wait for foundation work on data or adoption.
+      </p>
+    ),
+    chart: (
+      <Figure title="Value against feasibility, ₹ crore" note="Value is net present value over five years. Every figure is an illustrative assumption.">
+        <PriorityScatter useCases={d.use_cases} />
+      </Figure>
+    ),
+    table: (
+      <Table caption="Use cases by wave, feasibility and value" head={["Use case", "Wave", "Feasibility", "₹ crore"]}
+        rows={d.use_cases.map((u) => [u.name, u.wave, u.feasibility.toFixed(2), Math.round(u.npv_cr).toLocaleString("en-IN")])} />
+    ),
+  },
 ];
 
-const CHECKS = [
-  {
-    title: "Citation check",
-    body: "Every quote must appear word for word in the source passage, and the figure must appear in the quote.",
-    file: "src/prime/agent/verify.py",
-  },
-  {
-    title: "Query safety",
-    body: "The model may run one read-only query on approved tables, with a row limit. Anything else is refused first.",
-    file: "src/prime/agent/sqlguard.py",
-  },
-  {
-    title: "Number reading",
-    body: "Brackets, dashes and scales from thousand to crore are parsed by tested rules, where silent errors start.",
-    file: "src/prime/ingest/normalize.py",
-  },
-  {
-    title: "Uncertainty",
-    body: "Accuracy is reported with a resampled 95% interval, so a small test is not read as a precise one.",
-    file: "src/prime/evals/metrics.py",
-  },
-];
+const H2 = "max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight md:text-4xl";
+const LEAD = "mt-4 max-w-[62ch] leading-relaxed text-muted";
 
 export default function Home() {
   return (
-    <>
-      <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8" aria-label="Main">
-          <a href="#top" className="font-semibold tracking-tight">Prime</a>
-          <div className="flex items-center gap-5 text-sm md:gap-7">
-            <a href="#diagnostic" className="hidden text-muted hover:text-fg sm:inline">Diagnostic</a>
-            <a href="#search" className="text-muted hover:text-fg">Search</a>
-            <a href="#method" className="hidden text-muted hover:text-fg sm:inline">Method</a>
-            <a href={REPO} aria-label="View on GitHub" className="text-muted hover:text-fg">
-              <GithubLogoIcon size={20} aria-hidden />
+    <main className="mx-auto max-w-6xl px-4 md:px-8">
+      <section className="grid items-center gap-12 pt-12 pb-20 md:pt-16 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:pb-28 [&>*]:min-w-0">
+        <div>
+          <h1 className="text-4xl leading-[1.06] text-balance font-semibold tracking-tight md:text-5xl">
+            Where AI pays off in a bank, and what it is worth.
+          </h1>
+          <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-muted">
+            A data story from fifteen bank 10-Ks, and a business case you can change yourself.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#explorer"
+              className="inline-flex h-11 items-center rounded-[8px] bg-accent px-5 text-sm font-medium text-on-accent transition hover:brightness-110 active:translate-y-px">
+              Explore the model
+            </a>
+            <a href={REPO}
+              className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-line px-5 text-sm font-medium transition hover:border-fg/40 active:translate-y-px">
+              <GithubLogoIcon size={18} aria-hidden /> View on GitHub
             </a>
           </div>
-        </nav>
-      </header>
-
-      <main id="top" className="mx-auto max-w-6xl px-4 md:px-8">
-        <section className="grid items-center gap-10 pt-12 pb-16 md:pt-20 lg:grid-cols-[6fr_5fr] lg:gap-12 [&>*]:min-w-0">
-          <div>
-            <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl lg:text-[2.85rem]">
-              Where AI pays off in a bank, and what it is worth.
-            </h1>
-            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
-              A maturity diagnostic, a ranked business case and a search over bank 10-Ks that shows its sources.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#search"
-                className="inline-flex h-11 items-center rounded-[8px] bg-accent px-5 text-sm font-medium text-on-accent transition active:translate-y-px">
-                Try the search
-              </a>
-              <a href={REPO}
-                className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-line px-5 text-sm font-medium transition hover:border-fg/40 active:translate-y-px">
-                <GithubLogoIcon size={18} aria-hidden /> View on GitHub
-              </a>
-            </div>
-          </div>
-          <Image src={screenshot} alt="The diagnostic's overview page: maturity score, use cases ready now, portfolio value and payback for Sample Bank"
-            // ponytail: unoptimized because /_next/image 404s under Vercel Services (beta); one 310 KB PNG.
-            // Drop it once the optimiser is served there, to get resized WebP.
-            preload unoptimized
-            className="h-auto w-full rounded-[8px] border border-line shadow-[0_24px_60px_-30px_rgb(24_24_27/0.35)]" />
-        </section>
-
-        <section aria-label="Headline results" className="border-t border-line py-10">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-            {[
-              [`${h.maturity.toFixed(1)} of 5`, `AI maturity, ${h.maturity_level.toLowerCase()}`],
-              [`${h.ready_now} of ${h.use_cases}`, "Use cases ready to start now"],
-              [crore(h.npv_cr), `Net present value over ${d.assumptions.horizon} years`],
-              [`${h.payback_years.toFixed(1)} years`, "Payback on the full programme"],
-            ].map(([value, label]) => (
-              <div key={label}>
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="mt-1 font-mono text-2xl tracking-tight tabular-nums md:text-3xl">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-8 text-sm text-muted">
-            {d.bank.name} is fictional. Every figure is an illustrative assumption, at a{" "}
-            {Math.round(d.assumptions.rate * 100)}% discount rate.
-          </p>
-        </section>
-
-        <section id="diagnostic" className="border-t border-line py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Technology leads; data and adoption hold AI back.</h2>
-          <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
-            {best.name} scores {best.score} of 5. {gated.length} areas sit below the gate ({gated.join("; ")}),
-            so {h.use_cases - h.ready_now} of {h.use_cases} use cases wait for foundation work.
-          </p>
-          {/* min-w-0: grid items default to min-width:auto, which lets the scatter's scroll box widen the page */}
-          <div className="mt-12 grid gap-14 lg:grid-cols-[2fr_3fr] [&>*]:min-w-0">
-            <MaturityBars dimensions={d.dimensions} gate={d.gate} />
-            <PriorityScatter useCases={d.use_cases} />
-          </div>
-        </section>
-
-        <section className="border-t border-line py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Value depends on impact, far less on cost.</h2>
-          <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
-            Moving every use case from its low to its high impact case takes value from{" "}
-            {crore(impact.downside_cr)} to {crore(impact.upside_cr)}. Pilot results should replace those
-            estimates first.
-          </p>
-          <div className="mt-10">
-            <Tornado rows={d.sensitivity} base={h.npv_cr} />
-          </div>
-        </section>
-
-        <section className="border-t border-line py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Foundations first, then three delivery waves.</h2>
-          <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-            {WAVES.map((w) => (
-              <div key={w.wave}>
-                <h3 className="font-medium">{w.title}</h3>
-                <p className="text-sm text-muted">{w.when}</p>
-                <ul className="mt-4 space-y-3 text-sm leading-snug">
-                  {d.roadmap.filter((r) => r.wave === w.wave).map((r) => <li key={r.item}>{r.item}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="search" className="border-t border-line py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Search fifteen bank annual reports.</h2>
-          <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
-            10-K filings from JPMorgan Chase, Bank of America, Citigroup, Wells Fargo and Goldman Sachs for
-            fiscal 2023 to 2025. Results quote the filing text.
-          </p>
-          <div className="mt-10">
-            <FilingsSearch />
-          </div>
-          <p className="mt-10 max-w-[75ch] text-sm text-muted">
-            Keyword search with ranking. On a 36-question test set, the right passage is in the top 8 for 35
-            questions (95% interval 0.92 to 1.00). The term list was tuned on the same set, so treat that as an
-            upper bound. <a className="text-accent underline-offset-4 hover:underline" href={src("data/eval/questions.yaml")}>See the questions</a>.
-          </p>
-        </section>
-
-        <section className="border-t border-line py-20">
-          <h2 className="text-3xl font-semibold tracking-tight">Answers are shown only when they check out.</h2>
-          <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
-            Four tested rules decide whether an AI answer about a financial report can be trusted.
-          </p>
-          <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
-            {CHECKS.map((c) => (
-              <div key={c.title} className="border-l-2 border-accent pl-5">
-                <h3 className="font-medium">{c.title}</h3>
-                <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted">{c.body}</p>
-                <a href={src(c.file)} className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline">
-                  {c.file} <ArrowUpRightIcon size={12} aria-hidden />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="method" className="border-t border-line py-20">
-          <div className="max-w-[65ch]">
-            <h2 className="text-3xl font-semibold tracking-tight">Method and limits.</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              Scores average 24 questions across six areas. Use cases are ranked by how ready their two key
-              areas are, then valued as baseline × impact × adoption, ramped up and discounted.
-            </p>
-            <ul className="mt-6 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
-              <li>Impact per use case is an estimate and the weakest input; it moves the answer most.</li>
-              <li>Use cases are valued one at a time, so overlaps between them are not netted off.</li>
-              <li>Cash flows are pre-tax, and there is no comparison with peer banks yet.</li>
-            </ul>
-            <a href={src("docs/method.md")} className="mt-6 inline-flex items-center gap-1 text-sm text-accent hover:underline">
-              Read the full method <ArrowUpRightIcon size={14} aria-hidden />
-            </a>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted md:flex-row md:justify-between md:px-8">
-          <p>{d.bank.name} is fictional; figures are illustrative.</p>
-          <p>Open source under the MIT licence.</p>
         </div>
-      </footer>
-    </>
+        <Figure title="Technology spend reported in 10-K filings, US$ billion">
+          <TechColumns banks={banks} years={f.years} />
+        </Figure>
+      </section>
+
+      <section id="diagnostic" aria-label="The story in five findings" className="border-t border-line py-20 lg:py-0">
+        <h2 className="sr-only">The story in five findings</h2>
+        <Story steps={STEPS} />
+      </section>
+
+      <section id="explorer" className="border-t border-line py-20 md:py-28">
+        <h2 className={H2}>Test the business case.</h2>
+        <p className={LEAD}>
+          All {h.use_cases} use cases are worth {crore(h.npv_cr)} to {d.bank.name} in the base case. Change the assumptions to
+          see when that stops being true.
+        </p>
+        <div className="mt-12">
+          <Scenarios scenarios={d.scenarios} rates={d.rates} />
+        </div>
+        <p className="mt-8 max-w-[75ch] text-sm text-muted">
+          Every result is one of {d.scenarios.length} runs of the Python model, priced at {d.rates.length} discount rates.
+          Nothing is estimated in the browser.
+        </p>
+
+        <div className="mt-20">
+          <h3 className="text-2xl font-semibold tracking-tight">Value depends on impact, far less on cost.</h3>
+          <p className={LEAD}>
+            Moving every use case from its low to its high impact case takes value from {crore(impact.downside_cr)} to{" "}
+            {crore(impact.upside_cr)}. Pilot results should replace those estimates first.
+          </p>
+          <div className="mt-8">
+            <Figure title={`Net present value with one assumption changed, ₹ crore (base case ${Math.round(h.npv_cr)})`}>
+              <Tornado rows={d.sensitivity} base={h.npv_cr} />
+            </Figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line py-20 md:py-28">
+        <h2 className={H2}>Foundations first, then three waves.</h2>
+        <p className={LEAD}>
+          Data and adoption work starts on day one, beside the four use cases that do not need to wait for it.
+        </p>
+        <div className="mt-12">
+          <Roadmap items={d.roadmap} />
+        </div>
+      </section>
+
+      <section id="how" className="border-t border-line py-20 md:py-28">
+        <h2 className={H2}>Two systems, one repository.</h2>
+        <p className={LEAD}>Each box links to the file that does the work.</p>
+        <div className="mt-12 space-y-14">
+          <Flow name="The diagnostic" steps={[
+            { title: "Answer", body: "24 questions across six areas", file: "data/questionnaire.yaml" },
+            { title: "Score", body: "Average each area, flag those below the gate", file: "src/prime/diagnostic.py" },
+            { title: "Rank", body: "Feasibility and wave for 18 use cases", file: "src/prime/prioritize.py" },
+            { title: "Value", body: "Cash flows, present value, payback", file: "src/prime/business_case.py" },
+            { title: "Plan", body: "Foundations, waves and milestones", file: "src/prime/roadmap.py" },
+            { title: "Publish", body: "Results exported for this page", file: "src/prime/export.py" },
+          ]} />
+          <Flow name="The filings assistant" steps={[
+            { title: "Download", body: "15 10-Ks and their tagged data from SEC EDGAR", file: "src/prime/ingest/edgar.py" },
+            { title: "Index", body: `${num(f.passages)} passages in SQLite full-text search`, file: "src/prime/store.py" },
+            { title: "Search", body: "Ranked by keyword, filtered by bank and year", file: "src/prime/retrieval/search.py" },
+            { title: "Answer", body: "A model writes a reply that cites its passages", planned: true },
+            { title: "Check", body: "Refuse any quote or figure the source lacks", file: "src/prime/agent/verify.py" },
+            { title: "Evaluate", body: `${f.eval.questions} questions, scoring the search so far`, file: "src/prime/evals/run.py" },
+          ]} />
+        </div>
+        <Link href="/build" className="mt-12 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+          See how it was built, and try the checks <ArrowUpRightIcon size={14} aria-hidden />
+        </Link>
+      </section>
+
+      <section id="search" className="border-t border-line py-20 md:py-28">
+        <h2 className={H2}>Search fifteen annual reports.</h2>
+        <p className={LEAD}>
+          10-K filings from {Object.values(BANKS).slice(0, -1).join(", ")} and {Object.values(BANKS).at(-1)} for fiscal{" "}
+          {f.years[0]} to {fy}. Results quote the filing text.
+        </p>
+        <div className="mt-10">
+          <FilingsSearch />
+        </div>
+        <p className="mt-10 max-w-[75ch] text-sm text-muted">
+          On {f.eval.all.n} test questions, the right passage is in the top {f.eval.k} for {f.eval.all.hits}. The search terms
+          were tuned on the same questions, so treat that as an upper bound.{" "}
+          <Link className="text-accent underline-offset-4 hover:underline" href="/build#evaluation">See the results</Link>.
+        </p>
+      </section>
+
+      <section id="method" className="border-t border-line py-20 md:py-28">
+        <h2 className={H2}>What this model cannot tell you.</h2>
+        <div className="mt-8 grid gap-x-12 gap-y-6 leading-relaxed text-muted md:grid-cols-3">
+          <p><span className="font-medium text-fg">Impact is an estimate.</span> It is the weakest input and moves the answer most.</p>
+          <p><span className="font-medium text-fg">Overlaps are not netted off.</span> Use cases are valued one at a time, so the total is somewhat high.</p>
+          <p><span className="font-medium text-fg">Cash flows are pre-tax.</span> Inflation and value after year five are left out.</p>
+        </div>
+        <a href={src("docs/method.md")} className="mt-8 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+          Read the full method <ArrowUpRightIcon size={14} aria-hidden />
+        </a>
+      </section>
+    </main>
   );
 }
