@@ -17,8 +17,8 @@ const MILESTONES = [
   { commit: "4d90c5a", date: "2026-11-14", title: "Something people could open", body: "A Streamlit app and a memo generator on top of the model." },
   { commit: "bd046e2", date: "2026-11-16", title: "Checks before any AI", body: "Tested rules for citations, queries and numbers, written before the assistant that will need them." },
   { commit: "b11b2c2", date: "2026-11-18", title: "One app, several pages", body: "The diagnostic returned as a full app, with the checks and the method beside it." },
-  { commit: "6d89c7a", date: "2026-12-02", title: "Real filings", body: "Fifteen 10-Ks split into searchable passages, and 42 questions to measure the search." },
-  { commit: "af9beb9", date: "2026-12-08", title: "Live on the web", body: "A Next.js site and a Python search service, deployed together as one project." },
+  { commit: "178acdc", date: "2026-12-02", title: "Real filings", body: "Fifteen 10-Ks split into searchable passages, and 42 questions to measure the search." },
+  { commit: "56de6dd", date: "2026-12-08", title: "Live on the web", body: "A Next.js site and a Python search service, deployed together as one project." },
 ];
 
 const TYPES = [
